@@ -11,8 +11,9 @@
   <key>CFBundleVersion</key><string>76</string>
   <key>UIBackgroundModes</key><array><string>audio</string><string>processing</string></array>
   <key>BGTaskSchedulerPermittedIdentifiers</key><array><string>$(PRODUCT_BUNDLE_IDENTIFIER).probe.*</string></array>
-  <key>NSMicrophoneUsageDescription</key><string>Share your voice with OpenAI during a live session.</string>
-  <key>NSLocalNetworkUsageDescription</key><string>Skydive uses the local network to find and pair with this iPhone so you can control it by voice.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Recognize voice requests locally in Voice assistant, or share audio with OpenAI during a legacy live session.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Transcribe English requests locally in Voice assistant. Audio stays on this device.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Connect to your paired Mac for ChatGPT or pair this iPhone for legacy phone control.</string>
   <key>NSBonjourServices</key><array>
     <string>_remotepairing-pairable-host._tcp</string>
     <string>_remotepairing._tcp</string>
