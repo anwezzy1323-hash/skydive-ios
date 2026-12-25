@@ -1,14 +1,16 @@
 import Foundation
 
 enum Responses {
-    static func model(from data: Data) throws -> String {
+    static func model(from data: Data, requested: String? = nil) throws -> String {
         struct Catalog: Decodable {
             struct Model: Decodable { let slug, visibility: String }
             let models: [Model]
         }
         let list = try JSONDecoder().decode(Catalog.self, from: data)
-        guard let choice = list.models.first(where: { $0.visibility == "list" && !$0.slug.isEmpty }) else {
-            throw ProviderError.unavailable
+        guard let choice = list.models.first(where: {
+            $0.visibility == "list" && !$0.slug.isEmpty && (requested == nil || $0.slug == requested)
+        }) else {
+            throw requested == nil ? ProviderError.unavailable : ProviderError.model
         }
         return choice.slug
     }

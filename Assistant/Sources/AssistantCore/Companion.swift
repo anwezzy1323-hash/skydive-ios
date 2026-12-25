@@ -12,7 +12,7 @@ import Network
 
     public init() {}
 
-    public func serve(host: String, profile: Int?, add: Bool, renew: Bool) async throws {
+    public func serve(host: String, profile: Int?, add: Bool, renew: Bool, model: String?) async throws {
         guard PairingCode.local(host), let terminal = FileHandle(forWritingAtPath: "/dev/tty") else {
             throw ProviderError.pairing
         }
@@ -80,7 +80,7 @@ import Network
                         try Task.checkCancellation()
                         switch packet.payload {
                         case .connect:
-                            reply = .connected(try await inference.connect(profile: profile, add: add, renew: renew))
+                            reply = .connected(try await inference.connect(profile: profile, add: add, renew: renew, requested: model))
                         case .turn(let turn):
                             let actions = try await inference.run(turn) { delta in
                                 if !Task.isCancelled {

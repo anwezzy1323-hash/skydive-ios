@@ -67,14 +67,14 @@ private final class RefuseRedirects: NSObject, URLSessionTaskDelegate {
         return request
     }
 
-    func connect(profile: Int?, add: Bool, renew: Bool) async throws -> String {
+    func connect(profile: Int?, add: Bool, renew: Bool, requested: String? = nil) async throws -> String {
         guard model == nil else { throw ProviderError.invalid }
         if renew || profile != nil || add || auth.accountLabel == nil {
             try await auth.signIn(profile: profile, newAccount: add)
         }
         let catalog = try await request("/models")
         let data = try await http.catalog(catalog)
-        let chosen = try Responses.model(from: data)
+        let chosen = try Responses.model(from: data, requested: requested)
         let probe = Turn(text: "Reply with just the word ready.", count: nil)
         _ = try await stream(probe, model: chosen) { _ in }
         try Task.checkCancellation()

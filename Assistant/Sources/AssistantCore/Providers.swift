@@ -17,6 +17,7 @@ struct Turn: Codable, Sendable {
 }
 
 enum ProviderError: String, Error, Codable {
+    case model = "Requested model unavailable. Restart the Mac companion without --model."
     case denied = "ChatGPT plan permission denied. Reauthorize plan use on the Mac."
     case quota = "ChatGPT plan limit reached. Check usage in ChatGPT and retry later."
     case unavailable = "ChatGPT plan usage unavailable. Check your workspace and plan."

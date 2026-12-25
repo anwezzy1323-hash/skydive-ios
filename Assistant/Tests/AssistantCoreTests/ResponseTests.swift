@@ -11,6 +11,12 @@ struct ResponseTests {
         let visible = #"{"slug":"available","visibility":"list"}"#
         let catalog = Data(#"{"models":[\#(hidden),\#(visible)]}"#.utf8)
         #expect(try Responses.model(from: catalog) == "available")
+        let other = #"{"slug":"other","visibility":"list"}"#
+        let changed = Data(#"{"models":[\#(hidden),\#(visible),\#(other)]}"#.utf8)
+        #expect(try Responses.model(from: changed, requested: "other") == "other")
+        for slug in ["hidden", "missing"] {
+            #expect(throws: ProviderError.model) { try Responses.model(from: changed, requested: slug) }
+        }
         #expect(throws: ProviderError.unavailable) {
             try Responses.model(from: Data(#"{"models":[\#(hidden)]}"#.utf8))
         }

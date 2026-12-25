@@ -109,7 +109,7 @@ import Observation
                 ready()
                 response = ""
                 if let failure = error as? ProviderError {
-                    if [.auth, .denied, .pairing].contains(failure) { stop() }
+                    if [.auth, .denied, .pairing, .quota, .unavailable].contains(failure) { stop() }
                     status = failure.rawValue
                 } else {
                     status = "Action interrupted or expired. Try a fresh request."
