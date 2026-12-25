@@ -138,6 +138,52 @@ final class AuthTests: XCTestCase {
         do { _ = try await auth.accessToken(); XCTFail() } catch ChatGPTAuthError.expired {}
     }
 
+    @MainActor func testNewAndRestoredSessionReturnGrantedBearerBeforeExpiry() async throws {
+        let service = FakeSIWC()
+        let auth = ChatGPTAuth(service: service)
+        try await auth.signIn()
+        let token = try await auth.accessToken()
+        XCTAssertEqual(token, "first")
+        let restored = ChatGPTAuth(service: service)
+        let same = try await restored.accessToken()
+        XCTAssertEqual(same, token)
+        XCTAssertEqual(service.lastGrant["grant_type"], "authorization_code")
+    }
+
+    @MainActor func testRefreshScopeLossStopsExistingSession() async throws {
+        let service = FakeSIWC()
+        let auth = ChatGPTAuth(service: service)
+        service.lifetime = 20
+        try await auth.signIn()
+        service.scopes = "openid profile email"
+        do { _ = try await auth.accessToken(); XCTFail() } catch ChatGPTAuthError.scope {}
+        XCTAssertNil(auth.accountLabel)
+        XCTAssertEqual(service.store?.profiles.first?.credentials?.refresh, "rotated")
+        do { _ = try await auth.accessToken(); XCTFail() } catch ChatGPTAuthError.scope {}
+    }
+
+    func testIdentityBindsIssuerAudienceLifetimeAndNonce() throws {
+        let now = Date(timeIntervalSince1970: 2000)
+        let valid: [String: Any] = [
+            "iss": SIWCTransaction.issuer, "sub": "first", "aud": ["issued"], "iat": 1900,
+            "exp": 3000, "nonce": "random"
+        ]
+        func subject(_ changes: [String: Any]) throws -> String {
+            let fields = valid.merging(changes) { _, new in new }
+            let data = try JSONSerialization.data(withJSONObject: fields)
+            return try JSONDecoder().decode(SIWCIdentity.self, from: data)
+                .verify(client: "issued", expectedNonce: "random", now: now)
+        }
+        XCTAssertEqual(try subject([:]), "first")
+        XCTAssertThrowsError(try subject(["iss": "https://auth.openai.com.example.org"]))
+        XCTAssertThrowsError(try subject(["exp": 1999]))
+        XCTAssertThrowsError(try subject(["iat": 2500]))
+        XCTAssertThrowsError(try subject(["nonce": "old"]))
+        XCTAssertThrowsError(try subject(["aud": "other"]))
+        XCTAssertThrowsError(try subject(["aud": ["issued", "also"], "azp": "also"]))
+        XCTAssertThrowsError(try subject(["sub": " "]))
+    }
+
     @MainActor func testRefreshFailuresPreserveOnlyRecoverableCredentials() async throws {
         let service = FakeSIWC()
         let auth = ChatGPTAuth(service: service)

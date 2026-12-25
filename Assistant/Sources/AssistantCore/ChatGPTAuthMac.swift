@@ -1,6 +1,6 @@
 #if os(macOS)
 import AppKit
-import CryptoKit
+import Darwin
 import Foundation
 import Network
 import Security
@@ -16,6 +16,24 @@ private final class NoAuthRedirects: NSObject, URLSessionTaskDelegate {
 
 @MainActor final class SIWCMacService: SIWCService {
     private let http = URLSession(configuration: .ephemeral, delegate: NoAuthRedirects(), delegateQueue: nil)
+    // Hold an advisory lock from the first Keychain read through the lifetime
+    // of this companion. The empty lock file contains no credentials.
+    private var lock: Int32 = -1
+    deinit { if lock >= 0 { Darwin.close(lock) } }
+
+    private func acquireLock() throws {
+        guard lock < 0 else { return }
+        let directory = try FileManager.default.url(
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+        )
+        let path = directory.appendingPathComponent("org.skydive.companion.siwc.lock").path
+        let flags = O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW | O_EXLOCK | O_NONBLOCK
+        lock = Darwin.open(path, flags, mode_t(0o600))
+        guard lock >= 0 else {
+            throw errno == EWOULDBLOCK ? ChatGPTAuthError.busy : ChatGPTAuthError.keychain
+        }
+    }
+
     private var query: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: "org.skydive.companion.siwc",
@@ -24,6 +42,7 @@ private final class NoAuthRedirects: NSObject, URLSessionTaskDelegate {
     }
 
     func read() throws -> SIWCStore? {
+        try acquireLock()
         var attributes = query
         attributes[kSecReturnData as String] = true
         var item: CFTypeRef?
@@ -37,6 +56,7 @@ private final class NoAuthRedirects: NSObject, URLSessionTaskDelegate {
     }
 
     func save(_ store: SIWCStore) throws {
+        try acquireLock()
         let update: [String: Any] = [
             kSecValueData as String: try JSONEncoder().encode(store),
             kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
