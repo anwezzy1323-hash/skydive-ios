@@ -1,0 +1,41 @@
+name: AssistantPreview
+options:
+  deploymentTarget:
+    iOS: "27.0"
+packages:
+  Assistant:
+    path: Assistant
+targets:
+  AssistantPreview:
+    type: application
+    platform: iOS
+    sources:
+      - Examples/CellUseDemo/AssistantView.swift
+      - Examples/CellUseDemo/AssistantVoice.swift
+      - Examples/CellUseDemo/SkydiveBloom.swift
+      - Examples/CellUseDemo/SkydiveGlass.swift
+      - Examples/CellUseDemo/SkydiveHero.png
+      - Examples/CellUseDemo/App.xcassets
+      - Examples/SharedBrand/SkydiveEmblem.swift
+      - Examples/SharedBrand/Brand.xcassets
+    dependencies:
+      - package: Assistant
+        product: AssistantCore
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ASSISTANT_PREVIEW"
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.skydive.assistant-preview
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Recognize voice requests on this device.
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Transcribe English requests locally. Audio stays on this device.
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Connect to your paired Mac for ChatGPT.
+schemes:
+  AssistantPreview:
+    build:
+      targets:
+        AssistantPreview: all

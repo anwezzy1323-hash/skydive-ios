@@ -24,6 +24,7 @@ struct GlideHome: View {
     private var canStart: Bool { returning || model.phoneReady }
     @State private var login: Task<Void,Never>?
     @State private var settings = false
+    @State private var assistant = false
     @State private var setup = false
     @State private var authorize = false
     @State private var page: ApprovalPage?
@@ -76,13 +77,13 @@ struct GlideHome: View {
         if reconnect != nil { return "Cancel" }
         if live.active { return "Stop session" }
         if account.busy { return "Cancel sign-in" }
-        if !account.signedIn { return "Connect ChatGPT" }
+        if !account.signedIn { return "Connect ChatGPT (legacy)" }
         return canStart ? "Start session" : "Set up phone control"
     }
 
     private func handleShortcut() {
         guard phase == .active, SkydiveLaunch.shared.consume() else { return }
-        guard !live.active, reconnect == nil, !account.busy, !setup, !authorize,
+        guard !live.active, reconnect == nil, !account.busy, !setup, !authorize, !assistant,
               !share, !inbox.presented, page == nil else { return }
         if settings {
             settings = false
@@ -157,10 +158,15 @@ struct GlideHome: View {
                         }.accessibilityLabel("Settings")
                         .padding(.top,14).disabled(live.active || account.busy || reconnect != nil)
                     }
+                if !live.active && !account.busy && reconnect == nil {
+                    Button { assistant = true } label: {
+                        Label("Voice assistant", systemImage:"waveform")
+                    }.buttonStyle(.bordered).padding(.top, 10)
+                }
                 Spacer(minLength:compact ? 12 : 30)
                 let d = min(orbSize,geo.size.width*0.46,geo.size.height*(compact ? 0.15 : 0.25))
                 SkydiveBloom(size:d,listening:live.streaming,
-                             visible:!setup && !settings && page == nil && !share && !authorize)
+                             visible:!assistant && !setup && !settings && page == nil && !share && !authorize)
                     .scaleEffect(reduceMotion ? 1 : (live.streaming ? 1.055 : (live.active || reconnect != nil ? 0.96 : 1)))
                     .animation(reduceMotion ? nil : .spring(duration:0.45,bounce:0.19),value:live.streaming)
                     .animation(reduceMotion ? nil : .easeInOut(duration:0.22),value:live.active || reconnect != nil)
@@ -279,6 +285,7 @@ struct GlideHome: View {
                     }
             }.presentationDetents([.medium,.large])
         }
+        .fullScreenCover(isPresented:$assistant) { AssistantView() }
         .sheet(isPresented:$settings) {
             SkydiveSettings(model:model,account:account,diagnostics:live.diagnostics)
                 .onDisappear { if !account.signedIn { problem = "" } }

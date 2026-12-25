@@ -9,6 +9,8 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "27.0"
     "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
 packages:
+  Assistant:
+    path: Assistant
   WebRTC:
     url: https://github.com/stasel/WebRTC.git
     exactVersion: 159.0.0
@@ -109,6 +111,8 @@ targets:
       Debug: Config/Project.xcconfig
       Release: Config/Project.xcconfig
     dependencies:
+      - package: Assistant
+        product: AssistantCore
       - target: DeviceHubLive
         embed: false
       - framework: .build/devicehub/Rust/Artifacts/DeviceHubFFI.xcframework
