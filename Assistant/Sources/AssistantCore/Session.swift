@@ -1,11 +1,16 @@
 import Foundation
-import Observation
 
 public enum AssistantPhase: String, Sendable {
     case idle, connecting, ready, thinking, acting, confirming, paused
 }
 
-@MainActor @Observable public final class AssistantSession {
+#if canImport(Darwin)
+import Observation
+#endif
+#if canImport(Darwin)
+@Observable
+#endif
+@MainActor public final class AssistantSession {
     public let providers: [ProviderInfo]
     public private(set) var selected: ProviderInfo
     public private(set) var phase: AssistantPhase = .idle
