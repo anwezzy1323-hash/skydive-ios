@@ -18,7 +18,11 @@ Skydive lets you talk to your iPhone across apps. It shares the screen and micro
 
 > [!NOTE]
 > **Unofficial iOS client · v0.30.0 · Build 76**<br>
-> This independent project has no affiliation with or endorsement from OpenAI or Apple. It requires a ChatGPT account with Skydive access. The connection is experimental, and service changes can break sign-in or live sessions.
+> This independent project has no affiliation with or endorsement from OpenAI or Apple. The legacy live session requires a ChatGPT account with Skydive access. The connection is experimental, and service changes can break sign-in or live sessions.
+
+## Voice assistant preview
+
+[Run the simulated counter](Docs/voice-assistant.md) with local voice and an offline demo, or pair a Mac for the experimental Sign in with ChatGPT integration. Open **Voice assistant** from the home screen. This mode requires no Skydive entitlement. It can only read and change a simulated counter with permission. The ChatGPT path still needs live validation.
 
 ## First session
 

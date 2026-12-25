@@ -6,6 +6,7 @@ tunnel that developers can embed in their own apps.
 
 ## Start here
 
+- [Voice assistant preview](voice-assistant.md) covers the simulator, provider support and the Mac companion.
 - [iPhone demo setup](setup.md): signing, Developer Mode, pairing and connection.
 - [Run the demos](demo.md): swipe in Settings, type in Notes and use Calculator.
 - [Frequently asked questions](faq.md): architecture, models and app packaging.
