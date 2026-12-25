@@ -4,7 +4,7 @@ import XCTest
 
 private let redirect = "http://127.0.0.1:40123/auth/callback"
 
-@MainActor private final class FakeSIWC: SIWCService {
+@MainActor final class FakeSIWC: SIWCService {
     var store: SIWCStore?
     var request: SIWCTransaction?
     var lastGrant = [String: String]()
