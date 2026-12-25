@@ -12,7 +12,7 @@ public enum ScreenKind: Sendable {
 }
 
 /// Only structured counter data may leave the simulator. No OCR or screen text.
-public struct Observation: Codable, Sendable, Equatable {
+public struct CounterObservation: Codable, Sendable, Equatable {
     public let id: UUID
     public let count: Int
 }
@@ -28,7 +28,7 @@ public enum ActionError: Error, Equatable {
 public final class ActionExecutor {
     private struct Grant {
         let turn: UUID
-        let observation: Observation
+        let observation: CounterObservation
         let capturedAt: ContinuousClock.Instant
         var increments = 0
     }
@@ -45,12 +45,12 @@ public final class ActionExecutor {
         self.now = now
     }
 
-    public func observe(turn: UUID, approved: Bool, screen: ScreenKind = .counter) throws -> Observation {
+    public func observe(turn: UUID, approved: Bool, screen: ScreenKind = .counter) throws -> CounterObservation {
         // A denied or unsafe replacement observation also revokes the old one.
         cancel()
         guard approved else { throw ActionError.approvalRequired }
         guard screen == .counter else { throw ActionError.blockedScreen }
-        let observation = Observation(id: UUID(), count: count)
+        let observation = CounterObservation(id: UUID(), count: count)
         grant = Grant(turn: turn, observation: observation, capturedAt: now())
         return observation
     }
@@ -62,7 +62,7 @@ public final class ActionExecutor {
     /// The session supplies the original observation and turn. Only local UI
     /// confirmation may set confirmed, and never extends the observation lifetime.
     @discardableResult
-    public func execute(_ action: CounterAction, turn: UUID, observation: Observation,
+    public func execute(_ action: CounterAction, turn: UUID, observation: CounterObservation,
                         confirmed: Bool = false) throws -> Int {
         try Task.checkCancellation()
         guard var current = grant, current.turn == turn, current.observation == observation,

@@ -51,7 +51,7 @@ struct ActionTests {
     @Test func replacedWrongTurnAndAlteredObservationsCannotAct() throws {
         let old = try executor.observe(turn: turn, approved: true)
         let seen = try executor.observe(turn: turn, approved: true)
-        let altered = Observation(id: seen.id, count: seen.count + 1)
+        let altered = CounterObservation(id: seen.id, count: seen.count + 1)
         for (id, invalid) in [(turn, old), (UUID(), seen), (turn, altered)] {
             #expect(throws: ActionError.staleObservation) {
                 try executor.execute(.increment, turn: id, observation: invalid)
